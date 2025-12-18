@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VotingSystem - Hệ thống bỏ phiếu phi tập trung trên blockchain Ethereum">
+    <title>VotingSystem - Decentralized Voting Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loader">
+            <div class="spinner"></div>
+            <p>Đang xử lý giao dịch...</p>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">🗳️</div>
+                <span class="logo-text">VotingSystem</span>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn" data-section="dashboard">Dashboard</button>
+                <button class="nav-btn" data-section="elections">Cuộc bầu cử</button>
+                <button class="nav-btn" data-section="admin">Quản trị</button>
+            </nav>
+            <div class="wallet-section">
+                <div id="network-badge" class="network-badge hidden">
+                    <span class="network-dot"></span>
+                    <span id="network-name">Localhost</span>
+                </div>
+                <button id="connect-wallet" class="btn btn-primary">
+                    <span class="btn-icon">🦊</span>
+                    Kết nối ví
+                </button>
+                <div id="wallet-info" class="wallet-info hidden">
+                    <div class="account-avatar"></div>
+                    <div class="account-details">
+                        <span id="account-address" class="account-address"></span>
+                        <span id="account-balance" class="account-balance"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="section active">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Dashboard</h1>
+                    <p>Tổng quan hệ thống bỏ phiếu phi tập trung</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-blue">📊</div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-elections">0</span>
+                            <span class="stat-label">Tổng cuộc bầu cử</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-green">✅</div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-active">0</span>
+                            <span class="stat-label">Đang hoạt động</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-purple">👥</div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-candidates">0</span>
+                            <span class="stat-label">Ứng viên</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon stat-icon-orange">🎫</div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-votes">0</span>
+                            <span class="stat-label">Tổng phiếu bầu</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contract Info -->
+                <div class="info-card glass-card">
+                    <h3>📋 Thông tin Smart Contract</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Địa chỉ Contract</span>
+                            <span class="info-value monospace" id="contract-address">Chưa kết nối</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Trạng thái</span>
+                            <span class="info-value" id="contract-status">
+                                <span class="status-badge status-disconnected">Chưa kết nối</span>
+                            </span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Vai trò của bạn</span>
+                            <span class="info-value" id="user-role">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Elections -->
+                <div class="elections-section">
+                    <div class="section-title">
+                        <h2>🗳️ Cuộc bầu cử gần đây</h2>
+                    </div>
+                    <div id="recent-elections" class="elections-grid">
+                        <div class="empty-state">
+                            <span class="empty-icon">📭</span>
+                            <p>Chưa có cuộc bầu cử nào</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Elections Section -->
+        <section id="elections-section" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Cuộc bầu cử</h1>
+                    <p>Danh sách tất cả các cuộc bầu cử</p>
+                </div>
+
+                <!-- Election Tabs -->
+                <div class="election-tabs">
+                    <button class="tab-btn active" data-filter="all">Tất cả</button>
+                    <button class="tab-btn" data-filter="active">Đang diễn ra</button>
+                    <button class="tab-btn" data-filter="upcoming">Sắp tới</button>
+                    <button class="tab-btn" data-filter="ended">Đã kết thúc</button>
+                </div>
+
+                <!-- Elections List -->
+                <div id="elections-list" class="elections-grid">
+                    <div class="empty-state">
+                        <span class="empty-icon">📭</span>
+                        <p>Chưa có cuộc bầu cử nào</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="admin-section" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Quản trị</h1>
+                    <p>Quản lý cuộc bầu cử (Chỉ dành cho Election Official)</p>
+                </div>
+
+                <!-- Admin Actions Grid -->
+                <div class="admin-grid">
+                    <!-- Create Election Card -->
+                    <div class="admin-card glass-card">
+                        <div class="admin-card-header">
+                            <span class="admin-icon">➕</span>
+                            <h3>Tạo cuộc bầu cử mới</h3>
+                        </div>
+                        <form id="create-election-form" class="admin-form">
+                            <div class="form-group">
+                                <label for="election-name">Tên cuộc bầu cử</label>
+                                <input type="text" id="election-name" required placeholder="Ví dụ: Bầu cử Chủ tịch 2024">
+                            </div>
+                            <div class="form-group">
+                                <label for="election-description">Mô tả</label>
+                                <textarea id="election-description" rows="2" placeholder="Mô tả ngắn về cuộc bầu cử"></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="start-time">Thời gian bắt đầu</label>
+                                    <input type="datetime-local" id="start-time" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="end-time">Thời gian kết thúc</label>
+                                    <input type="datetime-local" id="end-time" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">
+                                <span class="btn-icon">🗳️</span>
+                                Tạo cuộc bầu cử
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Add Candidate Card -->
+                    <div class="admin-card glass-card">
+                        <div class="admin-card-header">
+                            <span class="admin-icon">👤</span>
+                            <h3>Thêm ứng viên</h3>
+                        </div>
+                        <form id="add-candidate-form" class="admin-form">
+                            <div class="form-group">
+                                <label for="candidate-election">Cuộc bầu cử</label>
+                                <select id="candidate-election" required>
+                                    <option value="">Chọn cuộc bầu cử</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="candidate-name">Tên ứng viên</label>
+                                <input type="text" id="candidate-name" required placeholder="Ví dụ: Nguyễn Văn A">
+                            </div>
+                            <button type="submit" class="btn btn-secondary btn-full">
+                                <span class="btn-icon">➕</span>
+                                Thêm ứng viên
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Register Voter Card -->
+                    <div class="admin-card glass-card">
+                        <div class="admin-card-header">
+                            <span class="admin-icon">📝</span>
+                            <h3>Đăng ký cử tri</h3>
+                        </div>
+                        <form id="register-voter-form" class="admin-form">
+                            <div class="form-group">
+                                <label for="voter-election">Cuộc bầu cử</label>
+                                <select id="voter-election" required>
+                                    <option value="">Chọn cuộc bầu cử</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="voter-address">Địa chỉ ví cử tri</label>
+                                <input type="text" id="voter-address" required placeholder="0x...">
+                            </div>
+                            <button type="submit" class="btn btn-secondary btn-full">
+                                <span class="btn-icon">✅</span>
+                                Đăng ký cử tri
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Emergency Actions Card -->
+                    <div class="admin-card glass-card">
+                        <div class="admin-card-header">
+                            <span class="admin-icon">⚠️</span>
+                            <h3>Hành động khẩn cấp</h3>
+                        </div>
+                        <div class="emergency-actions">
+                            <div class="emergency-status">
+                                <span class="emergency-label">Trạng thái hệ thống:</span>
+                                <span id="pause-status" class="status-badge status-active">Hoạt động</span>
+                            </div>
+                            <div class="emergency-btns">
+                                <button id="pause-btn" class="btn btn-danger">
+                                    <span class="btn-icon">⏸️</span>
+                                    Tạm dừng
+                                </button>
+                                <button id="unpause-btn" class="btn btn-success">
+                                    <span class="btn-icon">▶️</span>
+                                    Tiếp tục
+                                </button>
+                            </div>
+                            <div class="form-group mt-3">
+                                <label for="finalize-election">Kết thúc cuộc bầu cử</label>
+                                <select id="finalize-election">
+                                    <option value="">Chọn cuộc bầu cử</option>
+                                </select>
+                            </div>
+                            <button id="finalize-btn" class="btn btn-warning btn-full">
+                                <span class="btn-icon">🏁</span>
+                                Kết thúc & Công bố kết quả
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Election Detail Modal -->
+    <div id="election-modal" class="modal">
+        <div class="modal-content glass-card">
+            <button class="modal-close">&times;</button>
+            <div id="modal-body">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2024 VotingSystem - Decentralized Voting Platform</p>
+            <p class="footer-note">Built with Solidity, Hardhat & ❤️</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.9.0/dist/ethers.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
